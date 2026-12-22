@@ -31,7 +31,7 @@
 
 ## 安装
 
-从本仓库的 **Releases** 下载最新版公开 VPK，用 VitaShell 安装即可。标题 ID 为 `PPODV0001`，可直接覆盖安装旧版。
+从本仓库的 **Releases** 下载最新版公开 VPK，用 VitaShell 安装即可。最新版直链：[Vpod_v1.24-net17.vpk](https://github.com/YAKKIIIIII/vpod-psv/releases/download/v1.24-net17/Vpod_v1.24-net17.vpk)（或查看 [所有 Releases](https://github.com/YAKKIIIIII/vpod-psv/releases)）。标题 ID 为 `PPODV0001`，可直接覆盖安装旧版。
 
 - 公开 VPK **不包含任何人的 Cookie**。
 - 自 v1.23 起用户数据目录为 `ux0:/data/Vpod/`：`settings.txt`、`cache/`、`quality.txt`、`cookie.txt` 和曲库缓存都在这里。旧版 `ux0:/data/PocketPod/` 不再读取。
