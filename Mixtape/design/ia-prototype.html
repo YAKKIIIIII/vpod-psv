@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mixtape library layouts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a design review board; calm, exact, the device screen is the star.
+   IDEA: a PS Vita on the desk running each layout, with the reviewer's notes beside it.
+   PICTURE: the 960x544 Mixtape screen itself, live and clickable.
+   COLOUR and TYPE: Astro Dusk ground and surfaces, Peach accent; Figtree throughout.
+   LAYOUT: variant switcher on top, screen left, notes right; stacks under 1180px. */
+:root{color-scheme:light dark;--bg:light-dark(#F5F2F7,#0E0C11);--ink:light-dark(#1C1722,#F7F1EB);--ink2:light-dark(#564E5E,#CBC1BC);--card:light-dark(#FFFFFF,#1A161E);--line:light-dark(#2A1A3A1A,#FFF0E616);--acc:light-dark(#A8461A,#FFB58F);--onacc:light-dark(#fff,#3A1A0B)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:28px max(4vw,16px) 48px;max-width:1500px;margin:0 auto}
+h1{font-size:34px;line-height:1.05;margin:0 0 6px;font-weight:700;text-wrap:balance}
+.lede{color:var(--ink2);margin:0 0 20px;max-width:70ch}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.pick button{font:inherit;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer;display:flex;gap:10px;align-items:center}
+.pick button b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--line);font-size:13px}
+.pick button[aria-pressed=true]{background:var(--acc);color:var(--onacc);border-color:transparent}
+.pick button[aria-pressed=true] b{background:#0002}
+.pick button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.main{display:grid;grid-template-columns:minmax(0,960px) minmax(280px,1fr);gap:28px;align-items:start}
+@media(max-width:1180px){.main{grid-template-columns:minmax(0,1fr)}}
+.wrap{width:100%;position:relative}
+.vita{width:960px;height:544px;transform-origin:0 0;position:absolute;top:0;left:0;border-radius:14px;overflow:hidden;box-shadow:0 18px 50px #0006;
+ background:radial-gradient(ellipse 70% 40% at 30% 0,#FFDCC00E,transparent),linear-gradient(#201A26,#121016);color:#F7F1EB;font-family:Figtree,sans-serif;user-select:none}
+.notes{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.notes h2{font-size:22px;margin:0 0 4px;line-height:1.15}
+.notes .from{color:var(--ink2);margin:0 0 14px;font-size:15px}
+.notes h3{font-size:13px;margin:16px 0 4px;color:var(--ink2);font-weight:600}
+.notes ul{margin:0;padding-left:18px}.notes li{margin:3px 0}
+.tabsline{display:flex;flex-wrap:wrap;gap:6px}.tabsline span{background:var(--line);border-radius:6px;padding:2px 8px;font-weight:600;font-size:14px}
+.tabsline s{opacity:.55}
+.try{margin-top:16px;padding:12px 14px;border-radius:10px;background:var(--line);font-size:15px}
+.small{font-size:13px;color:var(--ink2);margin-top:14px}
+/* ---- the Vita screen (Astro Dusk, 8 px grid) */
+.top{position:absolute;left:32px;right:32px;top:20px;height:40px;display:flex;align-items:center;gap:16px}
+.chip{display:inline-grid;place-items:center;min-width:32px;height:24px;padding:0 6px;border-radius:7px;background:#3B3443;font-size:12px;font-weight:700;color:#F7F1EB}
+.tab{font-size:19px;font-weight:600;color:#AFA4A9;cursor:pointer;position:relative;padding:4px 0}
+.tab.on{color:#F7F1EB}.tab.on::after{content:"";position:absolute;left:30%;right:30%;bottom:-6px;height:3px;border-radius:2px;background:#FFB58F}
+.tab:hover{color:#F7F1EB}
+.sp{flex:1}.clock{font-size:17px;font-weight:500;display:flex;gap:10px;align-items:center}
+.back{display:flex;gap:10px;align-items:center;color:#CBC1BC;font-size:17px;cursor:pointer}
+.body{position:absolute;left:0;right:0;top:76px;bottom:128px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#3E3747 transparent}
+.body.full{bottom:128px}
+.pad{padding:0 32px 16px}
+.chips{display:flex;gap:8px;margin:4px 0 16px}
+.pill{height:40px;padding:0 18px;border-radius:20px;background:#27212D;color:#CBC1BC;font-weight:600;font-size:16px;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.pill.on{background:#3A2A27;color:#FFB58F}.pill.on::before{content:"";width:7px;height:7px;border-radius:50%;background:#FFB58F}
+.grid{display:grid;grid-template-columns:repeat(6,136px);column-gap:16px;row-gap:16px}
+.cell{cursor:pointer}.cell .art{width:136px;height:136px;border-radius:10px}
+.cell:hover .art,.row:hover .ra,.card:hover .art{box-shadow:0 0 0 3px #FFF5E8}
+.cell .t{font-size:16px;font-weight:600;margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell .m{font-size:15px;color:#AFA4A9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.art{position:relative;overflow:hidden;flex:none}
+.art.round{border-radius:50%!important}
+.col{display:grid;grid-template-columns:1fr 1fr;gap:0;width:100%;height:100%}.col i{display:block}
+.badge{position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:7px;background:#0006;display:grid;place-items:center}
+.row{display:flex;align-items:center;gap:16px;height:64px;padding:0 12px;margin:0 -12px;border-radius:10px;cursor:pointer}
+.row:hover{background:#27212D}
+.row .ra{width:48px;height:48px;border-radius:6px}
+.row .tx{flex:1;min-width:0}.row .t{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .m{font-size:14px;color:#AFA4A9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .d{color:#AFA4A9;font-size:15px}
+.row .n{width:28px;text-align:right;color:#AFA4A9;font-size:15px}
+.row.playing .t{color:#FFB58F}
+.hdr{display:flex;align-items:flex-start;gap:16px;margin-bottom:16px}
+.hdr h1{font-size:30px;color:#F7F1EB;margin:0;font-weight:700}.hdr .m{color:#CBC1BC;font-size:16px}
+.btns{display:flex;gap:8px}
+.btn{height:40px;padding:0 18px;border-radius:20px;background:#312B39;font-weight:600;display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:16px}
+.btn.p{background:#FFB58F;color:#3A1A0B}
+.sec{font-size:17px;font-weight:600;margin:8px 0 10px;display:flex;justify-content:space-between;align-items:baseline}
+.sec small{font-size:14px;color:#AFA4A9;font-weight:500}
+.shelf{display:flex;gap:16px;overflow-x:auto;padding:3px 3px 6px;margin:-3px -3px 10px;scrollbar-width:none}
+.shelf>.cell{flex:none;width:136px}
+.split{display:grid;grid-template-columns:232px 1fr;gap:32px}
+.split .big{width:232px;height:232px;border-radius:12px}
+.menu .row{height:60px}.menu .ico{width:40px;height:40px;border-radius:10px;background:#312B39;display:grid;place-items:center}
+.az{position:absolute;right:10px;top:4px;display:flex;flex-direction:column;font-size:11px;color:#AFA4A9;gap:1px;font-weight:700}
+.groupname{font-size:15px;font-weight:700;color:#FFB58F;margin:0 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini{position:absolute;left:32px;right:32px;top:416px;height:64px;border-radius:12px;background:#312B39;display:flex;align-items:center;gap:16px;padding:0 8px;box-shadow:0 0 0 1px #FFEEDD13 inset}
+.mini .art{width:48px;height:48px;border-radius:6px}.mini .t{font-weight:600;font-size:17px}.mini .m{color:#CBC1BC;font-size:15px}
+.mini .bar{position:absolute;left:16px;right:16px;bottom:6px;height:2px;background:#18141C;border-radius:1px}.mini .bar i{display:block;height:100%;width:38%;background:#FFB58F;border-radius:1px}
+.hints{position:absolute;right:32px;bottom:14px;display:flex;gap:22px;align-items:center;font-size:16px;color:#CBC1BC}
+.hints span{display:flex;align-items:center;gap:8px}
+.g{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#3B3443;font-size:13px;font-weight:700}
+.toast{position:absolute;left:50%;top:356px;transform:translateX(-50%);background:#3E3747;padding:8px 16px;border-radius:18px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>Five ways to organise Mixtape's library</h1>
+<p class="lede">Each one is clickable at the Vita's 960 × 544: tap tabs, open albums, artists and playlists, and use Back (top left) to come out again. Pick the one that feels natural; the notes say what each one keeps, drops and borrows. All the music here is made-up sample data.</p>
+<div class="pick" id="pick"></div>
+<div class="main">
+ <div class="wrap" id="wrap"><div class="vita" id="vita"></div></div>
+ <aside class="notes" id="notes"></aside>
+</div>
+</div>
+<script>
+{
+/* ---------------- sample library (made up) */
+const ARTISTS=["Ada Lune","Hollis","Junebug","Koji Ama","Loose Ends","Marisol Vey","Pale Harbour","Tessa Morrow"];
+const ALB=[["Night Bus Home",0,2019],["Field Notes",1,2021],["Winter Hours",1,2017],["Warm Static",2,2022],["Paper Lanterns",3,2020],["Demos",4,2023],["Low Tide Hours",5,2018],["Glass Coast",6,2021],["Northbound",6,2016],["Small Rooms",7,2024],["Porchlight EP",2,2020]];
+const WORDS=["Porch Light","Afterglow","Slow Satellites","Kitchen Radio","Paper Boats","Tidewater","Overpass","Late Bloom","Static Prayer","Lanterns","Blue Hour","Fog Lines","Night Market","Soft Machines","Harbour Lights","Polaroid","Lowlands","Departures","Neon Rain","Second Wind","Quiet Storm","Ferris Wheel","Old Maps","Wildflower","Driftwood","Snowfall","Signal Fires","Moth Song","Copper Sky","Homecoming","Undertow","Eastbound","Glasshouse","Daybreak","Lullaby","Windows Down","Saltwater","Monochrome","Parade","Holloway"];
+let h=7;const rnd=()=>{h=(h*16807)%2147483647;return h/2147483647};
+const albums=ALB.map(([t,a,y],i)=>({id:i,t,a,y,tracks:[]}));
+const tracks=[];
+albums.forEach(al=>{const n=4+Math.floor(rnd()*6);for(let k=0;k<n;k++){const tr={id:tracks.length,t:WORDS[(al.id*7+k*3)%WORDS.length]+(k>5?" (Reprise)":""),al:al.id,a:al.a,d:150+Math.floor(rnd()*170),n:k+1};tracks.push(tr);al.tracks.push(tr.id)}});
+const pick=(seed,n)=>{h=seed;const s=new Set();while(s.size<n)s.add(Math.floor(rnd()*tracks.length));return[...s]};
+const playlists=[{id:0,t:"Night Drive",src:"Folder",tracks:pick(11,14)},{id:1,t:"Trance Classics",src:"Folder",tracks:pick(23,18)},{id:2,t:"Focus",src:".m3u file",tracks:pick(5,9)},{id:3,t:"Sunday Morning",src:"Folder",tracks:pick(41,11)},{id:4,t:"Gym",src:".m3u file",tracks:pick(77,12)}];
+const recent=[{k:"pl",id:0},{k:"al",id:3},{k:"ar",id:6},{k:"al",id:0},{k:"pl",id:2},{k:"al",id:9},{k:"ar",id:1},{k:"al",id:5}];
+const added=[9,5,3,7,1,4];
+const byArtist=albums.slice().sort((x,y)=>ARTISTS[x.a].localeCompare(ARTISTS[y.a])||x.y-y.y);
+const artistAlbums=a=>albums.filter(x=>x.a===a);
+const artistTracks=a=>tracks.filter(t=>t.a===a);
+const songsAZ=tracks.slice().sort((x,y)=>x.t.localeCompare(y.t));
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------------- art: dusty two-tone gradients like Astro's placeholders */
+const PAL=[["#5B3F7A","#2F6A6E"],["#4F6FA8","#22345E"],["#B6E3C6","#2F6A55"],["#F1C36A","#8E3F2E"],["#5E8F74","#24432F"],["#3E4E8E","#E08C64"],["#6E3550","#2A2440"],["#8BA6B8","#3A4C5C"],["#C97B63","#4A2A3A"],["#7D6BB0","#E2B39C"],["#2F5A6B","#9AD1C8"]];
+const hash=s=>{let x=0;for(const c of s)x=(x*31+c.charCodeAt(0))>>>0;return x};
+const grad=s=>{const p=PAL[hash(s)%PAL.length];return `linear-gradient(${150+hash(s+"a")%90}deg,${p[0]},${p[1]})`};
+const art=(key,size,cls="")=>`<div class="art ${cls}" style="width:${size}px;height:${size}px;background:${grad(key)};border-radius:${size>100?10:6}px"></div>`;
+const collage=(pl,size,cls="")=>{const cs=[...new Set(pl.tracks.map(t=>tracks[t].al))].slice(0,4);while(cs.length<4)cs.push(cs[0]);
+ return `<div class="art ${cls}" style="width:${size}px;height:${size}px;border-radius:${size>100?10:6}px"><div class="col">${cs.map(a=>`<i style="background:${grad(albums[a].t)}"></i>`).join("")}</div>${size>100?`<span class="badge">${pl.src==="Folder"?I.folder:I.list}</span>`:""}</div>`};
+const avatar=(a,size)=>art(albums.find(x=>x.a===a).t,size,"round");
+const I={gear:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#CBC1BC" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>`,
+ bat:`<svg width="28" height="14" viewBox="0 0 28 14"><rect x="1" y="1" width="23" height="12" rx="3" fill="none" stroke="#F7F1EB" stroke-width="1.6"/><rect x="3.5" y="3.5" width="15" height="7" rx="1.5" fill="#F7F1EB"/><rect x="25" y="4.5" width="2" height="5" rx="1" fill="#F7F1EB"/></svg>`,
+ play:`<svg width="14" height="16" viewBox="0 0 14 16"><path d="M1 1.5v13l12-6.5z" fill="currentColor"/></svg>`,
+ shuf:`<svg width="18" height="16" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 4h4c5 0 7 12 12 12h4M18 13l3 3-3 3M2 16h4c1.6 0 2.8-1.2 3.8-2.8M14 6.8C15 5.2 16.2 4 18 4h4M18 1l3 3-3 3"/></svg>`,
+ pause:`<svg width="18" height="20" viewBox="0 0 18 20"><rect x="2" y="2" width="5" height="16" rx="1.5" fill="#F7F1EB"/><rect x="11" y="2" width="5" height="16" rx="1.5" fill="#F7F1EB"/></svg>`,
+ chev:`<svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="#AFA4A9" stroke-width="2.2" stroke-linecap="round"><path d="M2 2l6 6-6 6"/></svg>`,
+ folder:`<svg width="16" height="14" viewBox="0 0 16 14"><path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3.3l1.6 1.8h6.1A1.5 1.5 0 0 1 15 4.3v7.2a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 11.5z" fill="#F7F1EB"/></svg>`,
+ list:`<svg width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="#F7F1EB" stroke-width="2" stroke-linecap="round"><path d="M1 2h9M1 7h9M1 12h6"/><path d="M14 4v7.5" /><circle cx="12.6" cy="11.6" r="1.6" fill="#F7F1EB"/></svg>`,
+ note:`<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#F7F1EB" stroke-width="2" stroke-linecap="round"><path d="M7 14V3l9-2v11"/><circle cx="4.5" cy="14" r="2.5"/><circle cx="13.5" cy="12" r="2.5"/></svg>`,
+ person:`<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#F7F1EB" stroke-width="2"><circle cx="9" cy="6" r="3.5"/><path d="M2 17c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5" stroke-linecap="round"/></svg>`,
+ disc:`<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#F7F1EB" stroke-width="2"><circle cx="9" cy="9" r="7.5"/><circle cx="9" cy="9" r="2"/></svg>`};
+const G={x:`<span class="g" style="color:#9AA7FF">✕</span>`,o:`<span class="g" style="color:#FF8E8E">○</span>`,t:`<span class="g" style="color:#6FD1B5">△</span>`,s:`<span class="g" style="color:#E59ACD">□</span>`};
+
+/* ---------------- shared pieces */
+const meta=al=>`${ARTISTS[al.a]}`;
+const albumCell=al=>`<div class="cell" data-go="al:${al.id}">${art(al.t,136)}<div class="t">${esc(al.t)}</div><div class="m">${esc(meta(al))}</div></div>`;
+const plCell=pl=>`<div class="cell" data-go="pl:${pl.id}">${collage(pl,136)}<div class="t">${esc(pl.t)}</div><div class="m">${esc(pl.src)} · ${pl.tracks.length} songs</div></div>`;
+const songRow=(t,num,noArtist)=>`<div class="row${S.now===t.id?" playing":""}" data-play="${t.id}">${num?`<div class="n">${t.n}</div>`:art(albums[t.al].t,48,"ra")}<div class="tx"><div class="t">${esc(t.t)}</div>${num?"":`<div class="m">${noArtist?"":esc(ARTISTS[t.a])+" · "}${esc(albums[t.al].t)}</div>`}</div><div class="d">${fmt(t.d)}</div></div>`;
+const artistRow=a=>{const n=artistAlbums(a).length,m=artistTracks(a).length;return `<div class="row" data-go="ar:${a}">${avatar(a,48)}<div class="tx"><div class="t">${esc(ARTISTS[a])}</div><div class="m">${n} album${n>1?"s":""} · ${m} songs</div></div>${I.chev}</div>`};
+const azRail=`<div class="az">${"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").filter((c,i)=>i%2===0).map(c=>`<span>${c}</span>`).join("")}</div>`;
+const albumGrid=list=>`<div class="grid">${list.map(albumCell).join("")}</div>`;
+const groupedAlbums=()=>`<div class="grid">${byArtist.map((al,i)=>{const first=!i||byArtist[i-1].a!==al.a;
+ return `<div><div class="groupname" ${first?`data-go="ar:${al.a}" style="cursor:pointer"`:`style="visibility:hidden"`}>${esc(ARTISTS[al.a])} ›</div><div class="cell" data-go="al:${al.id}">${art(al.t,136)}<div class="t">${esc(al.t)}</div><div class="m">${al.y}</div></div></div>`}).join("")}</div>`;
+
+/* pages pushed on top of a tab */
+const albumPage=id=>{const al=albums[id];return `<div class="pad"><div class="split"><div>${art(al.t,232,"big")}<div class="btns" style="margin-top:16px">${btnPlay()}${btnShuf()}</div></div><div><div class="hdr" style="margin:0 0 8px"><div><h1>${esc(al.t)}</h1><div class="m"><span data-go="ar:${al.a}" style="color:#FFB58F;cursor:pointer">${esc(ARTISTS[al.a])}</span> · ${al.y} · ${al.tracks.length} songs</div></div></div>${al.tracks.map(t=>songRow(tracks[t],true)).join("")}</div></div></div>`};
+const plPage=id=>{const pl=playlists[id];const mins=Math.round(pl.tracks.reduce((s,t)=>s+tracks[t].d,0)/60);return `<div class="pad"><div class="split"><div>${collage(pl,232,"big")}<div class="btns" style="margin-top:16px">${btnPlay()}${btnShuf()}</div></div><div><div class="hdr" style="margin:0 0 8px"><div><h1>${esc(pl.t)}</h1><div class="m">${pl.src==="Folder"?"Folder on the memory card":"Playlist file (.m3u)"} · ${pl.tracks.length} songs · ${mins} min</div></div></div>${pl.tracks.map(t=>songRow(tracks[t],false)).join("")}</div></div></div>`};
+const artistPage=(a,albumsFirst)=>{const al=artistAlbums(a),tr=artistTracks(a);
+ const songs=`<div class="sec">Songs <small>${tr.length}</small></div>${tr.slice(0,5).map(t=>songRow(t,false,true)).join("")}${tr.length>5?`<div class="row" data-toast="Shows all ${tr.length} songs"><div class="tx"><div class="t" style="color:#FFB58F">All ${tr.length} songs</div></div>${I.chev}</div>`:""}`;
+ const alb=`<div class="sec" style="margin-top:14px">Albums <small>${al.length}</small></div><div class="shelf">${al.map(albumCell).join("")}</div>`;
+ return `<div class="pad"><div class="hdr">${avatar(a,72)}<div style="flex:1"><h1>${esc(ARTISTS[a])}</h1><div class="m">${al.length} album${al.length>1?"s":""} · ${tr.length} songs</div></div><div class="btns">${btnPlay("Play all")}${btnShuf()}</div></div>${albumsFirst?alb+songs:songs+alb}</div>`};
+const btnPlay=(l="Play")=>`<span class="btn p" data-play="first">${I.play} ${l}</span>`;
+const btnShuf=()=>`<span class="btn" data-toast="Shuffling">${I.shuf} Shuffle</span>`;
+
+/* ---------------- the five variants */
+const V=[
+{key:"A",name:"Four tabs",from:"Apple Music's library, the PS Vita's own Music app and the iPod: one tab per way of looking, with Artists as a plain list.",
+ tabs:["Playlists","Albums","Artists","Songs"],
+ tab:(t)=>t===0?`<div class="pad">${`<div class="grid">${playlists.map(plCell).join("")}</div>`}</div>`:t===1?`<div class="pad"><div class="chips"><span class="pill on">By artist</span><span class="pill" data-toast="Sorts newest first">Recently added</span></div>${albumGrid(byArtist)}</div>`:t===2?`<div class="pad" style="position:relative">${ARTISTS.map((n,a)=>artistRow(a)).join("")}</div>`:`<div class="pad">${songsAZ.map(t=>songRow(t,false)).join("")}</div>`,
+ art:a=>artistPage(a,false),
+ notes:{keeps:["Playlists: folders of mixed music and .m3u files","Albums grid (the visual browse)","Artists as a list, not covers","Songs"],drops:["Nothing; Artists stops looking like Albums"],good:["Every way in is one press of L/R away","Familiar to anyone who used an iPod or the Vita's Music app"],watch:["Four tabs to cycle through with L/R","Artists still overlaps Albums for one-album artists"]},
+ try:"Open Artists: it's a list now. Open an artist: songs first, then their albums."},
+{key:"B",name:"One library, filters",from:"Spotify's Your Library: a single list of everything, newest first, with chips to narrow it to playlists, albums or artists.",
+ tabs:["Library","Songs"],chips:["All","Playlists","Albums","Artists"],
+ tab:(t)=>{if(t===1)return `<div class="pad">${songsAZ.map(x=>songRow(x,false)).join("")}</div>`;
+  const f=S.chip;let items=recent.slice();albums.forEach(a=>{if(!items.some(i=>i.k==="al"&&i.id===a.id))items.push({k:"al",id:a.id})});playlists.forEach(p=>{if(!items.some(i=>i.k==="pl"&&i.id===p.id))items.push({k:"pl",id:p.id})});ARTISTS.forEach((n,a)=>{if(!items.some(i=>i.k==="ar"&&i.id===a))items.push({k:"ar",id:a})});
+  if(f)items=items.filter(i=>i.k===["","pl","al","ar"][f]);
+  const row=i=>i.k==="ar"?`<div class="row" data-go="ar:${i.id}">${avatar(i.id,48)}<div class="tx"><div class="t">${esc(ARTISTS[i.id])}</div><div class="m">Artist</div></div></div>`:i.k==="pl"?`<div class="row" data-go="pl:${i.id}">${collage(playlists[i.id],48,"ra")}<div class="tx"><div class="t">${esc(playlists[i.id].t)}</div><div class="m">Playlist · ${playlists[i.id].tracks.length} songs</div></div></div>`:`<div class="row" data-go="al:${i.id}">${art(albums[i.id].t,48,"ra")}<div class="tx"><div class="t">${esc(albums[i.id].t)}</div><div class="m">Album · ${esc(ARTISTS[albums[i.id].a])}</div></div></div>`;
+  return `<div class="pad"><div class="chips">${["All","Playlists","Albums","Artists"].map((c,i)=>`<span class="pill${f===i?" on":""}" data-chip="${i}">${c}</span>`).join("")}</div><div class="sec"><small>Recently played first</small></div>${items.map(row).join("")}</div>`},
+ art:a=>artistPage(a,false),
+ notes:{keeps:["Playlists, albums and artists, all in one list","Songs as its own tab for finding a track"],drops:["Separate Albums and Artists tabs","The big cover grid (covers are small)"],good:["What you played last is always at the top","Only two tabs; filters do the narrowing"],watch:["Less visual: covers are 48 px rows","Filters are an extra press each time","A list sorted by recent shuffles itself around as you play"]},
+ try:"Tap the chips to narrow the list. Everything else opens from the same list."},
+{key:"C",name:"Albums first, no Artists tab",from:"Plexamp and Doppler: the album wall is home, grouped under artist names; tapping an artist's name opens the artist.",
+ tabs:["Albums","Playlists","Songs"],
+ tab:(t)=>t===0?`<div class="pad"><div class="chips"><span class="pill on">By artist</span><span class="pill" data-toast="Sorts newest first, without groups">Recently added</span></div>${groupedAlbums()}</div>`:t===1?`<div class="pad"><div class="grid">${playlists.map(plCell).join("")}</div></div>`:`<div class="pad">${songsAZ.map(x=>songRow(x,false)).join("")}</div>`,
+ art:a=>artistPage(a,true),
+ notes:{keeps:["Albums, grouped under each artist's name","Playlists","Songs"],drops:["The Artists tab: artists are the group headings, and any artist name opens the artist"],good:["No duplicate view: artists and albums are the same screen","The cover wall stays the main view"],watch:["No quick list of every artist name","A big library means a lot of scrolling past groups"]},
+ try:"Tap an artist's name (in peach, above their first album), or the artist name on an album page."},
+{key:"D",name:"Home and a library menu",from:"Apple Music's Listen Now with the iPod's menu: a Home of shelves for what you play most, and one Library list that leads to everything else.",
+ tabs:["Home","Library"],
+ tab:(t)=>{if(t===0){const shelfItem=i=>i.k==="ar"?`<div class="cell" data-go="ar:${i.id}">${avatar(i.id,136)}<div class="t" style="text-align:center">${esc(ARTISTS[i.id])}</div><div class="m" style="text-align:center">Artist</div></div>`:i.k==="pl"?plCell(playlists[i.id]):albumCell(albums[i.id]);
+   return `<div class="pad"><div class="sec">Jump back in</div><div class="shelf">${recent.map(shelfItem).join("")}</div><div class="sec">Your playlists</div><div class="shelf">${playlists.map(plCell).join("")}</div><div class="sec">Recently added</div><div class="shelf">${added.map(i=>albumCell(albums[i])).join("")}</div></div>`}
+  if(S.sub)return subList(S.sub);
+  const it=[["pl","Playlists",playlists.length,I.list],["ar","Artists",ARTISTS.length,I.person],["al","Albums",albums.length,I.disc],["so","Songs",tracks.length,I.note],["fo","Folders","card",I.folder]];
+  return `<div class="pad menu">${it.map(([k,n,c,ic])=>`<div class="row" data-sub="${k}"><div class="ico">${ic}</div><div class="tx"><div class="t">${n}</div></div><div class="d">${c==="card"?"Memory card":c}</div>${I.chev}</div>`).join("")}</div>`},
+ art:a=>artistPage(a,false),
+ notes:{keeps:["Home: recently played, your playlists, recently added","Library list: Playlists, Artists, Albums, Songs, Folders"],drops:["Top-level tabs for each type; they move one level down"],good:["The first screen is what you'll play next, not a catalogue","Folders view fits in as one more row, no separate mode"],watch:["Albums and Artists are one press deeper","Home needs listening history to be useful on day one"]},
+ try:"Home's shelves scroll sideways. In Library, open Artists, Albums or Folders."},
+{key:"E",name:"Artists hold the albums",from:"Winamp's media library and classic iPod drill-down: there's no Albums tab; pick an artist, then one of their albums.",
+ tabs:["Playlists","Artists","Songs"],
+ tab:(t)=>t===0?`<div class="pad"><div class="grid">${playlists.map(plCell).join("")}</div></div>`:t===1?`<div class="pad">${ARTISTS.map((n,a)=>artistRow(a)).join("")}</div>`:`<div class="pad">${songsAZ.map(x=>songRow(x,false)).join("")}</div>`,
+ art:a=>artistPage(a,true),
+ notes:{keeps:["Playlists","Artists list; each artist page shows their albums as covers","Songs"],drops:["The Albums tab and the big cover wall"],good:["No overlap at all: albums live inside their artist","Three short, distinct tabs"],watch:["Browsing by cover (\"what do I feel like?\") is gone","Compilations and one-off artists need an extra press each"]},
+ try:"Open an artist: their albums are the first thing on the page."}];
+
+/* ---------------- state + rendering */
+const S={v:0,tab:0,stack:[],now:tracks[0].id,chip:0,sub:null};
+const vita=document.getElementById("vita"),notes=document.getElementById("notes"),pickEl=document.getElementById("pick"),wrap=document.getElementById("wrap");
+const subList=k=>k==="pl"?`<div class="pad"><div class="grid">${playlists.map(plCell).join("")}</div></div>`:k==="ar"?`<div class="pad">${ARTISTS.map((n,a)=>artistRow(a)).join("")}</div>`:k==="al"?`<div class="pad">${albumGrid(byArtist)}</div>`:k==="so"?`<div class="pad">${songsAZ.map(x=>songRow(x,false)).join("")}</div>`:
+ `<div class="pad"><div class="sec"><small>ux0:music</small></div>${["Albums","Downloads","Mixes","Playlists"].map(f=>`<div class="row" data-toast="Opens the folder"><div class="ico" style="width:48px;height:48px;border-radius:6px;background:#312B39;display:grid;place-items:center">${I.folder}</div><div class="tx"><div class="t">${f}</div><div class="m">Folder</div></div>${I.chev}</div>`).join("")}</div>`;
+function topBar(v){
+ const pushed=S.stack.length||S.sub;
+ if(pushed){const label=S.stack.length>1?pageName(S.stack[S.stack.length-2]):S.sub&&S.stack.length?subName(S.sub):S.sub&&!S.stack.length?v.tabs[S.tab]:v.tabs[S.tab];
+  return `<div class="top"><span class="back" data-back="1">${G.o} ${esc(label)}</span><span class="sp"></span><span class="clock">21:40 ${I.bat}</span></div>`}
+ return `<div class="top"><span class="chip">L</span>${v.tabs.map((t,i)=>`<span class="tab${i===S.tab?" on":""}" data-tab="${i}">${t}</span>`).join("")}<span class="chip">R</span><span class="sp"></span>${I.gear}<span class="clock">21:40 ${I.bat}</span></div>`}
+const subName=k=>({pl:"Playlists",ar:"Artists",al:"Albums",so:"Songs",fo:"Folders"})[k];
+const pageName=p=>{const[k,id]=p.split(":");return k==="al"?albums[id].t:k==="pl"?playlists[id].t:ARTISTS[id]};
+function render(){
+ const v=V[S.v];let body;
+ if(S.stack.length){const[k,id]=S.stack[S.stack.length-1].split(":");body=k==="al"?albumPage(+id):k==="pl"?plPage(+id):v.art(+id)}
+ else body=v.tab(S.tab);
+ const t=tracks[S.now],pushed=S.stack.length||S.sub;
+ const hints=pushed?`<span>${G.x} Play</span><span>${G.t} Options</span><span>${G.s} Shuffle</span><span>${G.o} Back</span>`:`<span><span class="chip">L</span><span class="chip">R</span> Switch tab</span><span>${G.x} Open</span><span>${G.t} Options</span><span>${G.s} Shuffle all</span>`;
+ vita.innerHTML=`${topBar(v)}<div class="body" id="body">${body}</div><div class="mini">${art(albums[t.al].t,48)}<div style="flex:1"><div class="t">${esc(t.t)}</div><div class="m">${esc(ARTISTS[t.a])}</div></div>${I.pause}<span style="width:12px"></span><div class="bar"><i></i></div></div><div class="hints">${hints}</div><div class="toast" id="toast"></div>`;
+ pickEl.innerHTML=V.map((x,i)=>`<button aria-pressed="${i===S.v}" data-v="${i}"><b>${x.key}</b>${esc(x.name)}</button>`).join("");
+ const n=v.notes,li=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+ const all=["Playlists","Albums","Artists","Songs"];
+ notes.innerHTML=`<h2>${v.key}. ${esc(v.name)}</h2><p class="from">${esc(v.from)}</p><h3>Top level</h3><div class="tabsline">${v.tabs.map(x=>`<span>${x}</span>`).join("")}</div><h3>Keeps</h3>${li(n.keeps)}<h3>Drops</h3>${li(n.drops)}<h3>Good for</h3>${li(n.good)}<h3>Watch out for</h3>${li(n.watch)}<div class="try"><b>Try:</b> ${esc(v.try)}</div><p class="small">Keyboard: Q / E switch tabs, Esc goes back, 1–5 picks a layout.</p>`;
+}
+let toastT;
+function toast(m){const el=document.getElementById("toast");if(!el)return;el.textContent=m;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),1100)}
+function setV(i){S.v=i;S.tab=0;S.stack=[];S.chip=0;S.sub=null;render()}
+function setTab(i){const n=V[S.v].tabs.length;S.tab=(i+n)%n;S.stack=[];S.sub=null;render();document.getElementById("body").scrollTop=0}
+function back(){if(S.stack.length)S.stack.pop();else if(S.sub)S.sub=null;render()}
+document.addEventListener("click",e=>{
+ const el=e.target.closest("[data-v],[data-tab],[data-go],[data-back],[data-play],[data-chip],[data-sub],[data-toast]");if(!el)return;
+ const d=el.dataset;
+ if(d.v)setV(+d.v);
+ else if(d.tab)setTab(+d.tab);
+ else if(d.back)back();
+ else if(d.go){S.stack.push(d.go);render();document.getElementById("body").scrollTop=0}
+ else if(d.chip){S.chip=+d.chip;render()}
+ else if(d.sub){S.sub=d.sub;render()}
+ else if(d.play){const top=S.stack[S.stack.length-1]||"";if(d.play==="first"){const[k,id]=top.split(":");S.now=k==="al"?albums[id].tracks[0]:k==="pl"?playlists[id].tracks[0]:artistTracks(+id)[0].id}else S.now=+d.play;const sc=document.getElementById("body").scrollTop;render();document.getElementById("body").scrollTop=sc;toast("Playing")}
+ else if(d.toast)toast(d.toast);
+});
+document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea"))return;
+ if(e.key==="q"||e.key==="Q"){if(!S.stack.length&&!S.sub)setTab(S.tab-1)}else if(e.key==="e"||e.key==="E"){if(!S.stack.length&&!S.sub)setTab(S.tab+1)}else if(e.key==="Escape")back();else if(/^[1-5]$/.test(e.key))setV(+e.key-1)});
+const fit=new ResizeObserver(()=>{const k=Math.min(1,wrap.clientWidth/960);vita.style.transform=`scale(${k})`;wrap.style.height=(544*k)+"px"});
+fit.observe(wrap);
+render();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,366 @@
+{
+  "$comment": "Astro component registry: what each component is and what it needs. The planned `astro add <component>` CLI reads this. Every component also needs the core.",
+  "core": {
+    "description": "Always installed: tokens, the colour-only palette, drawing, input and touch, motion, icons, the app shell, and the shared material.",
+    "files": [
+      "include/astro/astro.h",
+      "include/astro/as_app.h",
+      "include/astro/as_core.h",
+      "include/astro/as_gfx.h",
+      "include/astro/as_icons.h",
+      "include/astro/as_input.h",
+      "include/astro/as_theme.h",
+      "include/astro/as_ui.h",
+      "src/as_core.c",
+      "src/as_gfx_sdl.c",
+      "src/as_theme.c",
+      "src/as_palette.c",
+      "src/as_input.c",
+      "src/as_touch.c",
+      "src/as_icons.c",
+      "src/as_app.c",
+      "src/ui/as_ui_int.h",
+      "src/ui/material.c",
+      "third_party/nanosvg",
+      "third_party/stb",
+      "assets/fonts",
+      "assets/icons",
+      "themes/astro.md"
+    ]
+  },
+  "components": [
+    {
+      "name": "text",
+      "description": "Section headers and rich text (**bold** runs).",
+      "files": [
+        "src/ui/text.c"
+      ],
+      "needs": [],
+      "api": [
+        "as_rich",
+        "as_section"
+      ]
+    },
+    {
+      "name": "glyph",
+      "description": "PlayStation button glyphs: face buttons, D-pad, shoulders, Start / Select.",
+      "files": [
+        "src/ui/glyph.c"
+      ],
+      "needs": [],
+      "api": [
+        "as_glyph",
+        "as_glyph_w"
+      ]
+    },
+    {
+      "name": "hints",
+      "description": "The hint bar: glyph + label pairs, each one a touch target.",
+      "files": [
+        "src/ui/hints.c"
+      ],
+      "needs": [
+        "glyph"
+      ],
+      "api": [
+        "as_hints"
+      ]
+    },
+    {
+      "name": "status",
+      "description": "Battery and clock for the top bar.",
+      "files": [
+        "src/ui/status.c"
+      ],
+      "needs": [],
+      "api": [
+        "as_battery",
+        "as_status"
+      ]
+    },
+    {
+      "name": "button",
+      "description": "Buttons: primary, secondary, quiet and danger, with an optional glyph or icon.",
+      "files": [
+        "src/ui/button.c"
+      ],
+      "needs": [
+        "glyph"
+      ],
+      "api": [
+        "as_button",
+        "as_button_w"
+      ]
+    },
+    {
+      "name": "icon_button",
+      "description": "Round icon buttons (40, 48 or 64), flat toolbar or accent.",
+      "files": [
+        "src/ui/icon_button.c"
+      ],
+      "needs": [],
+      "api": [
+        "as_icon_button"
+      ]
+    },
+    {
+      "name": "toggle",
+      "description": "On / off switch.",
+      "files": [
+        "src/ui/toggle.c"
+      ],
+      "needs": [],
+      "api": [
+        "as_toggle"
+      ]
+    },
+    {
+      "name": "segmented",
+      "description": "Segmented control: a sunken well with a sliding keycap.",
+      "files": [
+        "src/ui/segmented.c"
+      ],
+      "needs": [],
+      "api": [
+        "as_segmented"
+      ]
+    },
+    {
+      "name": "chip",
+      "description": "Filter chips.",
+      "files": [
+        "src/ui/chip.c"
+      ],
+      "needs": [],
+      "api": [
+        "as_chip",
+        "as_chip_w"
+      ]
+    },
+    {
+      "name": "tabs",
+      "description": "Top tabs with L / R shoulder glyphs.",
+      "files": [
+        "src/ui/tabs.c"
+      ],
+      "needs": [
+        "glyph"
+      ],
+      "api": [
+        "as_tabs"
+      ]
+    },
+    {
+      "name": "slider",
+      "description": "Slider: drag or jump to the finger, D-pad steps.",
+      "files": [
+        "src/ui/slider.c"
+      ],
+      "needs": [],
+      "api": [
+        "as_slider"
+      ]
+    },
+    {
+      "name": "progress",
+      "description": "Progress bar (determinate or indeterminate) and the three-dot spinner.",
+      "files": [
+        "src/ui/progress.c"
+      ],
+      "needs": [],
+      "api": [
+        "as_progress",
+        "as_spinner"
+      ]
+    },
+    {
+      "name": "page_dots",
+      "description": "Page dots for carousels; each dot is tappable.",
+      "files": [
+        "src/ui/page_dots.c"
+      ],
+      "needs": [],
+      "api": [
+        "as_page_dots"
+      ]
+    },
+    {
+      "name": "scrollbar",
+      "description": "Thin scroll position indicator.",
+      "files": [
+        "src/ui/scrollbar.c"
+      ],
+      "needs": [],
+      "api": [
+        "as_scrollbar"
+      ]
+    },
+    {
+      "name": "badge",
+      "description": "Small count / label badges.",
+      "files": [
+        "src/ui/badge.c"
+      ],
+      "needs": [],
+      "api": [
+        "as_badge"
+      ]
+    },
+    {
+      "name": "list",
+      "description": "Rows and grouped lists (settings-style cards) with chevron, toggle, check, value and cycle accessories.",
+      "files": [
+        "src/ui/list.c"
+      ],
+      "needs": [
+        "toggle"
+      ],
+      "api": [
+        "as_group",
+        "as_group_h",
+        "as_row"
+      ]
+    },
+    {
+      "name": "art",
+      "description": "Cover art, with a generated placeholder (monogram + emblem) when there is no image, and an optional progress line.",
+      "files": [
+        "src/ui/art.c"
+      ],
+      "needs": [],
+      "api": [
+        "as_art",
+        "as_art_color",
+        "as_art_rect"
+      ]
+    },
+    {
+      "name": "cover",
+      "description": "Cover: art with title and meta; lifts when focused.",
+      "files": [
+        "src/ui/cover.c"
+      ],
+      "needs": [
+        "art"
+      ],
+      "api": [
+        "as_cover"
+      ]
+    },
+    {
+      "name": "tile",
+      "description": "Tile: a raised card washed with its content colour, emblem and caption.",
+      "files": [
+        "src/ui/tile.c"
+      ],
+      "needs": [
+        "art"
+      ],
+      "api": [
+        "as_tile"
+      ]
+    },
+    {
+      "name": "shelf",
+      "description": "Horizontal shelf / carousel with touch scrolling and momentum.",
+      "files": [
+        "src/ui/shelf.c"
+      ],
+      "needs": [],
+      "api": [
+        "as_shelf"
+      ]
+    },
+    {
+      "name": "seek",
+      "description": "Seek bar with elapsed / remaining time.",
+      "files": [
+        "src/ui/seek.c"
+      ],
+      "needs": [
+        "slider"
+      ],
+      "api": [
+        "as_format_time",
+        "as_seek"
+      ]
+    },
+    {
+      "name": "transport",
+      "description": "Media transport: shuffle, previous, play / pause, next, repeat.",
+      "files": [
+        "src/ui/transport.c"
+      ],
+      "needs": [
+        "icon_button"
+      ],
+      "api": [
+        "as_transport"
+      ]
+    },
+    {
+      "name": "mini_player",
+      "description": "Mini player bar: art, title, play / pause, progress line.",
+      "files": [
+        "src/ui/mini_player.c"
+      ],
+      "needs": [
+        "art"
+      ],
+      "api": [
+        "as_mini_player"
+      ]
+    },
+    {
+      "name": "sheet",
+      "description": "Scrim and sheets (bottom or centred).",
+      "files": [
+        "src/ui/sheet.c"
+      ],
+      "needs": [],
+      "api": [
+        "as_scrim",
+        "as_sheet"
+      ]
+    },
+    {
+      "name": "dialog",
+      "description": "Confirm dialog; destructive dialogs default to Cancel.",
+      "files": [
+        "src/ui/dialog.c"
+      ],
+      "needs": [
+        "sheet",
+        "button"
+      ],
+      "api": [
+        "as_dialog"
+      ]
+    },
+    {
+      "name": "toast",
+      "description": "Toasts that drop in from the top; tap to dismiss.",
+      "files": [
+        "src/ui/toast.c"
+      ],
+      "needs": [],
+      "api": [
+        "as_toast_draw",
+        "as_toast_show"
+      ]
+    },
+    {
+      "name": "empty",
+      "description": "Empty state: icon well, heading, line and an action.",
+      "files": [
+        "src/ui/empty.c"
+      ],
+      "needs": [
+        "glyph"
+      ],
+      "api": [
+        "as_empty"
+      ]
+    }
+  ]
+}

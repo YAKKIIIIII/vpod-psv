@@ -1,0 +1,29 @@
+# Build output and logs
+build/
+build-*/
+*.log
+*.exit
+*.vpk
+*.self
+*.suprx
+
+# Local private credentials and personal data — never commit
+private_do_not_share/
+private/
+cookie.txt
+cookie_backups/
+netease_cookie_private.h
+
+# Python / tooling
+__pycache__/
+*.pyc
+.venv/
+.claude/
+.impeccable/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en" data-mode="dusk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Astro: soft, pressable UI for handheld homebrew</title>
+<meta name="description" content="Astro is a kit of buttons, lists, covers and players for PS Vita and PSP homebrew. They work with the D-pad and with touch.">
+<style>
+@font-face{font-family:Figtree;src:url(fonts/Figtree-500.ttf) format("truetype");font-weight:500;font-display:swap}
+@font-face{font-family:Figtree;src:url(fonts/Figtree-600.ttf) format("truetype");font-weight:600;font-display:swap}
+@font-face{font-family:Figtree;src:url(fonts/Figtree-800.ttf) format("truetype");font-weight:800;font-display:swap}
+:root{color-scheme:dark;
+--bg-top:#201A26;--bg:#121016;--s1:#27212D;--s2:#312B39;--s3:#3E3747;--well:#18141C;--rim:#FFEEDD13;--line:#FFF0E616;
+--ink:#F7F1EB;--ink2:#CBC1BC;--ink3:#AFA4A9;--focus:#FFF5E8;--sh:#06040880;--sh2:#06040899;--gbg:#3B3443;--lamp:#FFDCC014;
+--acc:#B4ADFF;--onacc:#19143A;--wash:#B4ADFF29}
+:root[data-mode=daylight]{color-scheme:light;
+--bg-top:#F5F2F7;--bg:#E8E3EE;--s1:#FFFFFF;--s2:#FFFFFF;--s3:#FFFFFF;--well:#E5DFEA;--rim:#FFFFFF00;--line:#2A1A3A1A;
+--ink:#1C1722;--ink2:#564E5E;--ink3:#645C6D;--focus:#1C1722;--sh:#2B183814;--sh2:#2B183824;--gbg:#2B2531;--lamp:#FFDCC000;
+--acc:#5545D6;--onacc:#FFFFFF;--wash:#5545D61F}
+:root[data-mode=ink]{
+--bg-top:#000;--bg:#000;--s1:#17141B;--s2:#221E27;--s3:#302A36;--well:#0B090D;--rim:#FFEEDD13;--line:#FFF0E616;
+--ink:#F7F1EB;--ink2:#CBC1BC;--ink3:#AFA4A9;--focus:#FFF5E8;--sh:#06040880;--sh2:#06040899;--gbg:#2E2934;--lamp:#FFDCC000}
+:root[data-mode=oled]{
+--bg-top:#000;--bg:#000;--s1:#0B0B0B;--s2:#161616;--s3:#242424;--well:#000;--rim:#FFFFFF1A;--line:#FFFFFF21;
+--ink:#F5F5F5;--ink2:#C4C4C4;--ink3:#A6A6A6;--focus:#FFF;--sh:#0000;--sh2:#0000;--gbg:#262626;--lamp:#FFF0}
+:root{--e1:inset 0 1px 0 var(--rim),0 1px 2px var(--sh),0 4px 10px -2px var(--sh);
+--e2:inset 0 1px 0 var(--rim),0 2px 4px var(--sh),0 12px 24px -6px var(--sh2);
+--sunk:inset 0 2px 4px #0005,inset 0 -1px 0 var(--rim);
+--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--pad:clamp(20px,4vw,56px);
+--spring:cubic-bezier(.22,1.2,.36,1)}
+:root[data-mode=daylight]{--sunk:inset 0 2px 4px #2B183814}
+*{box-sizing:border-box}
+html{background:var(--bg);scrollbar-color:var(--s3) var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);font:500 17px/1.55 Figtree,system-ui,sans-serif;
+background:radial-gradient(70% 520px at 50% -120px,var(--lamp),transparent 70%),linear-gradient(180deg,var(--bg-top),var(--bg) 900px) var(--bg);
+-webkit-font-smoothing:antialiased;transition:background-color .3s,color .3s}
+::selection{background:var(--wash);color:var(--ink)}
+input{caret-color:var(--acc)}
+a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1.5px}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+svg.i{width:20px;height:20px;flex:none}
+.wrap{max-width:1280px;margin:0 auto;padding:0 var(--pad)}
+
+/* bar */
+.bar{display:flex;align-items:center;gap:20px;height:80px}
+.mark{display:flex;align-items:center;gap:12px;font:800 24px/1 Figtree;letter-spacing:-.01em;text-decoration:none;margin-right:auto}
+.mark i{width:28px;height:28px;border-radius:9px;background:var(--acc);box-shadow:inset 0 1px 0 #ffffff40}
+.seg{display:inline-flex;padding:4px;border-radius:999px;background:var(--well);box-shadow:var(--sunk)}
+.seg button{height:36px;padding:0 16px;border-radius:999px;color:var(--ink2);font-weight:600;font-size:15px;transition:background .2s,color .2s}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--s3);color:var(--ink);box-shadow:var(--e1)}
+
+/* intro */
+.intro{padding:clamp(32px,5.5vh,72px) 0 clamp(32px,4.5vh,48px);max-width:820px}
+h1{margin:0;font:800 clamp(44px,6.4vw,80px)/1 Figtree;letter-spacing:-.03em;text-wrap:balance}
+.lede{margin:22px 0 0;max-width:44ch;font-size:clamp(18px,1.6vw,21px);line-height:1.45;color:var(--ink2)}
+.cmd{display:flex;align-items:center;gap:12px;margin-top:34px;width:min(100%,520px);padding:8px 8px 8px 22px;border-radius:20px;background:var(--s2);box-shadow:var(--e2)}
+.cmd code{flex:1;font:600 18px/1 var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmd code span{color:var(--ink3)}.cmd code b{color:var(--acc);font-weight:600}
+.copy{height:48px;padding:0 22px;border-radius:14px;background:var(--acc);color:var(--onacc);font-weight:700;font-size:17px;box-shadow:var(--e1);transition:transform .2s var(--spring)}
+.copy:active{transform:translateY(2px)}
+.pre{margin:12px 0 0 6px;font-size:14px;color:var(--ink3)}
+.cmd.inset{margin:0;width:100%;background:var(--well);box-shadow:var(--sunk)}
+.cmd.inset .copy{background:var(--s3);color:var(--ink);height:40px;padding:0 18px;font-size:15px}
+
+/* tray */
+.tray{position:relative;display:grid;grid-template-columns:1.2fr 1.3fr 1fr;align-items:start;gap:clamp(28px,3vw,48px) clamp(24px,3vw,44px);padding:clamp(24px,3.2vw,44px);border-radius:32px;background:var(--well);box-shadow:var(--sunk)}
+.slot{display:flex;flex-direction:column;gap:14px;min-width:0}
+.slot>.name{order:9;margin-top:4px;font-size:14px;font-weight:600;color:var(--ink3)}
+.ring{position:absolute;left:0;top:0;width:0;height:0;border:1px solid color-mix(in srgb,var(--focus) 28%,transparent);border-radius:20px;pointer-events:none;opacity:0;
+transition:transform .42s var(--spring),width .42s var(--spring),height .42s var(--spring),border-radius .42s var(--spring),opacity .2s}
+.part{position:relative;transition:transform .32s var(--spring),background-color .2s,box-shadow .25s,color .2s}
+.part.lit{transform:translateY(-2px)}
+
+/* player */
+.mini{display:flex;align-items:center;gap:14px;height:72px;padding:10px 12px 10px 10px;border-radius:18px;background:var(--s2);box-shadow:var(--e1);overflow:hidden;text-align:left}
+.mini.lit{background:var(--s3);box-shadow:var(--e2)}
+.art{flex:none;width:52px;height:52px;border-radius:10px;background:linear-gradient(150deg,#6d8fb0,#2c4a66);box-shadow:inset 0 1px 0 #ffffff26}
+.mini .t{flex:1;min-width:0;line-height:1.25}.mini .t b{display:block;font-weight:700}.mini .t small{color:var(--ink2);font-size:15px}
+.mini .pp{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+.mini::after{content:"";position:absolute;left:16px;right:16px;bottom:5px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--acc) var(--p,38%),var(--line) var(--p,38%))}
+.tp{display:flex;align-items:center;justify-content:space-between;padding:6px 4px 0}
+.ib{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--ink2)}
+.ib.lit{background:var(--s3);color:var(--ink);box-shadow:var(--e1)}
+.ib.on{color:var(--acc)}
+.ib.big{width:68px;height:68px;background:var(--acc);color:var(--onacc);box-shadow:var(--e2)}
+.ib.big svg.i{width:26px;height:26px}
+
+/* buttons */
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 20px;border-radius:16px;font-weight:700;font-size:18px}
+.btn.pri{background:var(--acc);color:var(--onacc);box-shadow:var(--e1)}
+.btn.sec{background:var(--s2);box-shadow:var(--e1)}
+.btn.sec.lit{background:var(--s3);box-shadow:var(--e2)}
+.btn.qui{color:var(--ink2);padding:0 16px}.btn.qui.lit{background:var(--s3);color:var(--ink);box-shadow:var(--e1)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:20px;background:var(--s2);color:var(--ink2);font-weight:600;box-shadow:var(--e1)}
+.chip[aria-pressed=true]{background:var(--wash);color:var(--acc);box-shadow:none}
+.chip[aria-pressed=true]::before{content:"";width:6px;height:6px;border-radius:3px;background:var(--acc)}
+
+/* switches */
+.rows{display:flex;flex-direction:column;gap:2px;padding:4px;border-radius:18px;background:var(--s1);box-shadow:var(--e1)}
+.row{display:flex;align-items:center;gap:14px;min-height:56px;padding:0 14px;border-radius:14px;text-align:left;width:100%}
+.row.lit{background:var(--s3);box-shadow:var(--e1)}
+.row .l{flex:1}.row .v{color:var(--ink2);font-size:16px}
+.row svg.i{color:var(--ink2)}.row .chk{color:var(--acc)}
+.tog{position:relative;flex:none;width:56px;height:32px;border-radius:16px;background:var(--well);box-shadow:var(--sunk);transition:background .2s}
+.tog::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:12px;background:var(--ink3);box-shadow:0 1px 3px #0006;transition:transform .32s var(--spring),background .2s}
+[aria-checked=true] .tog{background:var(--acc)}
+[aria-checked=true] .tog::after{transform:translateX(24px);background:var(--onacc)}
+
+/* covers */
+.covers{display:flex;gap:16px;align-items:flex-start}
+.cover{flex:1;min-width:0;text-align:left}
+.cover .c{aspect-ratio:1;border-radius:14px;display:flex;align-items:flex-end;padding:10px 12px;font:800 28px/1 Figtree;color:#fff;box-shadow:var(--e1),inset 0 1px 0 #ffffff26;transition:transform .32s var(--spring),box-shadow .25s}
+.cover b{display:block;margin-top:10px;font-size:16px;line-height:1.25;font-weight:700}
+.cover small{color:var(--ink2);font-size:14px}
+.cover.lit{transform:none}.cover.lit .c{transform:translateY(-4px) scale(1.03);box-shadow:var(--e2)}
+
+/* slider + hints */
+.sl{position:relative;height:48px;display:flex;align-items:center;gap:14px;touch-action:none;cursor:pointer;border-radius:14px;padding:0 4px}
+.sl .tr{position:relative;flex:1;height:8px;border-radius:4px;background:var(--s1);box-shadow:var(--sunk)}
+.sl .fl{position:absolute;left:0;top:0;bottom:0;width:var(--v,62%);border-radius:4px;background:var(--acc)}
+.sl .kn{position:absolute;top:50%;left:var(--v,62%);width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:var(--ink);box-shadow:var(--e1);transition:transform .25s var(--spring)}
+.sl.lit .kn{transform:scale(1.15)}
+.sl svg.i{color:var(--ink2)}
+.hints{display:flex;flex-wrap:nowrap;gap:10px 18px;white-space:nowrap;padding:14px 4px 0;font-weight:600;color:var(--ink2)}
+.hints span{display:inline-flex;align-items:center;gap:10px}
+.gl{width:28px;height:28px;border-radius:50%;background:var(--gbg);display:grid;place-items:center}
+.gl svg{width:14px;height:14px}
+.toast{position:absolute;left:50%;top:-22px;transform:translate(-50%,-8px);opacity:0;display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 20px 0 14px;border-radius:22px;background:var(--s3);font-weight:600;box-shadow:var(--e2);pointer-events:none;transition:opacity .2s,transform .35s var(--spring);white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast svg.i{color:var(--acc)}
+.note{margin:14px 4px 0;font-size:14px;color:var(--ink3)}
+
+/* start */
+.start{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,80px);padding:clamp(88px,12vh,140px) 0 clamp(64px,9vh,104px);align-items:start}
+.start h2{margin:0;font:800 clamp(36px,4vw,52px)/1.05 Figtree;letter-spacing:-.025em}
+.start .sub{margin:16px 0 0;max-width:34ch;color:var(--ink2);font-size:18px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:22px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:4px 16px;counter-increment:s}
+.steps li::before{content:counter(s);grid-row:span 2;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--s2);box-shadow:var(--e1);font-weight:800;font-size:16px}
+.steps h3{margin:5px 0 8px;font-size:19px;font-weight:700}
+pre{margin:0;padding:18px 20px;border-radius:20px;background:var(--well);box-shadow:var(--sunk);font:500 14.5px/1.6 var(--mono);color:var(--ink2);overflow:auto;tab-size:4}
+pre b{color:var(--ink);font-weight:600}pre i{color:var(--acc);font-style:normal}
+.pre-note{margin:18px 0 0;font-size:15px;color:var(--ink3)}
+footer{border-top:1px solid var(--line);padding:28px 0 40px;font-size:14px;color:var(--ink3);display:flex;flex-wrap:wrap;gap:8px 24px}
+footer .mark{font-size:17px;margin-right:auto;color:var(--ink)}footer .mark i{width:20px;height:20px;border-radius:6px}
+
+.pre-note{margin:18px 0 0}
+@media (max-width:1280px){.hints{flex-wrap:wrap}}
+@media (max-width:1040px){.tray{grid-template-columns:repeat(2,minmax(0,1fr))}.start{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:660px){
+.bar{height:68px}.seg button{padding:0 10px;font-size:14px;height:32px}
+.tray{grid-template-columns:minmax(0,1fr);border-radius:24px}
+.cmd code{font-size:15px}.copy{padding:0 16px}
+.btns{gap:8px}.btn{height:48px;padding:0 14px;font-size:16px;gap:8px}.btn.qui{padding:0 10px}
+.covers{gap:12px}.cover .c{font-size:22px}.cover b{font-size:14px}
+.steps li{grid-template-columns:28px minmax(0,1fr);gap:12px 12px}
+.steps li::before{grid-row:auto;width:28px;height:28px;font-size:14px;margin-top:2px}
+.steps li>:not(h3){grid-column:1/-1}
+.steps h3{margin:2px 0 0}
+.cmd.inset{padding-left:16px}.cmd.inset code{font-size:14px}
+pre{font-size:13px;padding:16px}
+}
+.swap,.swap *,.swap *::before,.swap *::after{transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-play" viewBox="0 0 24 24"><path d="M19.1049 11.4462C19.1094 11.7909 19.0377 12.1324 18.8949 12.4462C18.7448 12.7775 18.5146 13.0662 18.2249 13.2862L8.57492 20.7962C8.2352 21.0552 7.83009 21.2145 7.40493 21.2562H7.17492C6.82718 21.2575 6.48421 21.1751 6.17492 21.0162C5.79914 20.8317 5.48113 20.5477 5.25546 20.195C5.02979 19.8424 4.90508 19.4347 4.89493 19.0162V5.01618C4.89285 4.60292 5.00724 4.19746 5.22494 3.84619C5.43562 3.49496 5.73739 3.20727 6.09829 3.01361C6.4592 2.81996 6.86578 2.72754 7.27493 2.74619C7.68722 2.7664 8.08709 2.89394 8.43493 3.11618L18.0949 9.55619C18.3891 9.76045 18.6348 10.0267 18.8149 10.3362C19.0055 10.6751 19.1053 11.0574 19.1049 11.4462Z" fill="currentColor"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M10.25 5.5V18.5C10.25 18.9641 10.0656 19.4092 9.73743 19.7374C9.40924 20.0656 8.96413 20.25 8.5 20.25H5.5C5.03587 20.25 4.59076 20.0656 4.26257 19.7374C3.93438 19.4092 3.75 18.9641 3.75 18.5V5.5C3.75263 5.03668 3.93776 4.59309 4.26538 4.26547C4.593 3.93785 5.03668 3.75263 5.5 3.75H8.5C8.96413 3.75 9.40924 3.93438 9.73743 4.26257C10.0656 4.59076 10.25 5.03587 10.25 5.5Z" fill="currentColor"/>
+<path d="M20.25 5.5V18.5C20.25 18.9641 20.0656 19.4092 19.7374 19.7374C19.4092 20.0656 18.9641 20.25 18.5 20.25H15.5C15.0359 20.25 14.5908 20.0656 14.2626 19.7374C13.9344 19.4092 13.75 18.9641 13.75 18.5V5.5C13.7526 5.03668 13.9378 4.59309 14.2654 4.26547C14.593 3.93785 15.0367 3.75263 15.5 3.75H18.5C18.9641 3.75 19.4092 3.93438 19.7374 4.26257C20.0656 4.59076 20.25 5.03587 20.25 5.5Z" fill="currentColor"/></symbol><symbol id="i-prev" viewBox="0 0 24 24"><path d="M3.88493 21.06C3.68683 21.0574 3.49756 20.9776 3.35747 20.8375C3.21737 20.6974 3.13752 20.5081 3.13493 20.31V3.69C3.13493 3.49109 3.21395 3.30032 3.3546 3.15967C3.49525 3.01902 3.68602 2.94 3.88493 2.94C4.08385 2.94 4.27462 3.01902 4.41527 3.15967C4.55592 3.30032 4.63493 3.49109 4.63493 3.69V20.29C4.63761 20.3902 4.62019 20.4898 4.58369 20.5832C4.5472 20.6765 4.49235 20.7615 4.42244 20.8333C4.35253 20.9051 4.26894 20.9621 4.17662 21.0011C4.0843 21.04 3.98513 21.06 3.88493 21.06Z" fill="currentColor"/>
+<path d="M20.8651 5.34682V18.5968C20.8557 18.9945 20.7457 19.3833 20.5451 19.7268C20.3495 20.0535 20.0726 20.3238 19.7413 20.5113C19.41 20.6989 19.0357 20.7972 18.6551 20.7968H18.5551C18.1584 20.7847 17.7734 20.6598 17.4451 20.4368L8.31506 14.3168C8.02229 14.1224 7.77914 13.8621 7.60507 13.5568C7.43988 13.2485 7.34749 12.9064 7.33505 12.5568C7.32172 12.2124 7.39027 11.8696 7.53506 11.5568C7.68178 11.2403 7.90103 10.9628 8.17505 10.7468L17.3151 3.65682C17.6436 3.40813 18.0349 3.25578 18.4451 3.21682C18.8537 3.17047 19.267 3.2434 19.6351 3.42681C20.0049 3.60731 20.3167 3.88794 20.5351 4.23681C20.7392 4.57206 20.8529 4.95452 20.8651 5.34682Z" fill="currentColor"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M20.0949 20.9999C19.896 20.9999 19.7053 20.9209 19.5647 20.7803C19.424 20.6396 19.3449 20.4489 19.3449 20.2499V3.74994C19.3449 3.55103 19.424 3.36026 19.5647 3.2196C19.7053 3.07895 19.896 2.99994 20.0949 2.99994C20.2939 2.99994 20.4846 3.07895 20.6252 3.2196C20.7659 3.36026 20.8449 3.55103 20.8449 3.74994V20.2499C20.8463 20.3488 20.8278 20.4469 20.7906 20.5385C20.7534 20.6301 20.6982 20.7134 20.6283 20.7833C20.5584 20.8532 20.4751 20.9084 20.3835 20.9456C20.2919 20.9828 20.1938 21.0013 20.0949 20.9999Z" fill="currentColor"/>
+<path d="M16.6949 11.411C16.7039 11.7595 16.6319 12.1053 16.4844 12.4212C16.3369 12.737 16.1179 13.0143 15.845 13.2311L6.73498 20.3211C6.40927 20.568 6.0217 20.7203 5.61498 20.7611H5.385C5.03878 20.7697 4.69562 20.6942 4.385 20.5411C4.01514 20.3605 3.70331 20.0799 3.48498 19.7311C3.26758 19.3833 3.1532 18.9811 3.15502 18.5711V5.42106C3.15707 5.02682 3.26401 4.64022 3.46496 4.30103C3.67298 3.96423 3.96616 3.68829 4.31493 3.50104C4.66362 3.31073 5.05822 3.22072 5.45495 3.24103C5.84735 3.25973 6.22739 3.38413 6.55492 3.60105L15.6749 9.68104C15.9643 9.87209 16.2043 10.1291 16.375 10.431C16.5544 10.7293 16.6638 11.0644 16.6949 11.411Z" fill="currentColor"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 7.2294C10.2671 3.30561 6.23596 2.95683 4.35874 4.66804C2.83049 6.04137 2.09645 9.33298 3.49233 12.363C5.89902 17.573 12 20.3087 12 20.3087C12 20.3087 18.101 17.573 20.5076 12.363C21.9036 9.33298 21.1695 6.04137 19.6413 4.66804C17.764 2.95683 13.7328 3.30561 12 7.2294Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-heart-fill" viewBox="0 0 24 24"><path d="M21.19 12.6832C18.69 18.0932 12.57 20.8832 12.31 21.0032C12.2116 21.0434 12.1062 21.0638 12 21.0632C11.8938 21.0628 11.7886 21.0424 11.69 21.0032C11.44 20.8832 5.30996 18.0932 2.80996 12.6832C1.25996 9.31324 2.11996 5.68324 3.80996 4.12324C4.40192 3.61597 5.10576 3.2563 5.86367 3.07377C6.62158 2.89125 7.41194 2.89108 8.16994 3.07325C9.72094 3.42582 11.0755 4.36465 11.95 5.69325C12.8261 4.3618 14.1848 3.42248 15.7399 3.07325C16.4979 2.89108 17.2883 2.89125 18.0462 3.07377C18.8041 3.2563 19.508 3.61597 20.0999 4.12324C21.8799 5.68324 22.75 9.31324 21.19 12.6832Z" fill="currentColor"/></symbol><symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3.5 17H6.4C7.8 17 9.1 16.3 9.9 15.1L10.7 13.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M13.3 10.1L14.1 8.9C14.9 7.7 16.2 7 17.6 7H20.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3.5 7H6.4C7.8 7 9.1 7.7 9.9 8.9L14.1 15.1C14.9 16.3 16.2 17 17.6 17H20.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M17.3 3.8L20.5 7L17.3 10.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M17.3 13.8L20.5 17L17.3 20.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 11.7948L8.72144 16.0163C8.86993 16.1666 9.04677 16.286 9.24172 16.3674C9.43668 16.4488 9.64586 16.4908 9.85715 16.4908C10.0685 16.4908 10.2776 16.4488 10.4726 16.3674C10.6675 16.286 10.8443 16.1666 10.9929 16.0163L19.5 7.50916" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M21.1816 14.8608C20.6584 16.3802 19.7573 17.7415 18.5631 18.8168C17.3688 19.892 15.9207 20.6458 14.355 21.0072C12.7892 21.3687 11.1572 21.3259 9.61249 20.883C8.06779 20.44 6.66115 19.6114 5.52486 18.4751C4.38857 17.3389 3.55998 15.9322 3.11703 14.3875C2.67408 12.8428 2.63132 11.2108 2.99278 9.64505C3.35423 8.07927 4.10802 6.63116 5.18325 5.43693C6.25848 4.2427 7.6198 3.34159 9.13919 2.81836C9.32351 2.74848 9.52375 2.73176 9.71711 2.77011C9.91047 2.80846 10.0892 2.90032 10.2329 3.03525C10.3766 3.17019 10.4795 3.34276 10.53 3.53332C10.5804 3.72388 10.5763 3.92478 10.5182 4.11313C10.0135 5.61508 9.98407 7.23611 10.434 8.75537C10.7606 9.90012 11.3738 10.9427 12.2156 11.7844C13.0573 12.6262 14.0999 13.2394 15.2446 13.566C16.7639 14.0159 18.3849 13.9865 19.8869 13.4818C20.0752 13.4237 20.2761 13.4196 20.4667 13.47C20.6572 13.5205 20.8298 13.6234 20.9647 13.7671C21.0997 13.9108 21.1915 14.0895 21.2299 14.2829C21.2682 14.4762 21.2515 14.6765 21.1816 14.8608Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><g clip-path="url(#clip0_1181_947)">
+<path d="M12.0001 17.8854C15.2504 17.8854 17.8854 15.2504 17.8854 12.0001C17.8854 8.74969 15.2504 6.11475 12.0001 6.11475C8.74969 6.11475 6.11475 8.74969 6.11475 12.0001C6.11475 15.2504 8.74969 17.8854 12.0001 17.8854Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M2.7189 12.0059H1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M22.5003 12.0059H21.293" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12.0059 2.7189V1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12.0059 22.5V21.2927" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M5.43521 5.43521L4.57617 4.57617" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M19.4235 19.4237L18.5645 18.5647" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M18.5645 5.43521L19.4235 4.57617" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4.57617 19.4237L5.43521 18.5647" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<defs>
+<clipPath id="clip0_1181_947">
+<rect width="24" height="24" fill="white"/>
+</clipPath>
+</defs></symbol><symbol id="i-display" viewBox="0 0 24 24"><path d="M18.25 3.33002H5.75C4.95435 3.33002 4.19129 3.64609 3.62868 4.2087C3.06607 4.77131 2.75 5.53437 2.75 6.33002V14.2C2.75 14.9957 3.06607 15.7587 3.62868 16.3213C4.19129 16.8839 4.95435 17.2 5.75 17.2H18.25C19.0456 17.2 19.8087 16.8839 20.3713 16.3213C20.9339 15.7587 21.25 14.9957 21.25 14.2V6.33002C21.25 5.53437 20.9339 4.77131 20.3713 4.2087C19.8087 3.64609 19.0456 3.33002 18.25 3.33002Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 17.2V20.67" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M8.53003 20.67H15.47" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-volume" viewBox="0 0 24 24"><path d="M3 14.0881V9.91184C3 9.49649 3.14223 9.09814 3.39541 8.80445C3.64858 8.51075 3.99197 8.34575 4.35002 8.34575H6.24005C6.47678 8.34461 6.70927 8.2727 6.91506 8.13694L10.8842 5.5059C11.0892 5.37099 11.3211 5.30072 11.5569 5.30208C11.7926 5.30343 12.0239 5.37638 12.2278 5.51364C12.4317 5.65091 12.601 5.84771 12.719 6.08448C12.837 6.32125 12.8994 6.58972 12.9002 6.86318V17.1368C12.8994 17.4102 12.837 17.6787 12.719 17.9154C12.601 18.1522 12.4317 18.3491 12.2278 18.4863C12.0239 18.6235 11.7926 18.6965 11.5569 18.6979C11.3211 18.6992 11.0892 18.629 10.8842 18.494L6.91506 15.863C6.70927 15.7272 6.47678 15.6553 6.24005 15.6542H4.35002C3.99197 15.6542 3.64858 15.4891 3.39541 15.1955C3.14223 14.9018 3 14.5035 3 14.0881Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M16.2278 15.7145C17.2301 14.7122 17.7933 13.3528 17.7932 11.9353C17.7933 10.5178 17.2301 9.15836 16.2278 8.15601" stroke="currentColor" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round"/>
+<path d="M18.4954 18.0409C20.099 16.4371 21 14.2621 21 11.9941C21 9.72604 20.099 7.55094 18.4954 5.94727" stroke="currentColor" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12.4952 18.5868L16.5874 20.7373C16.7603 20.8282 16.9552 20.8688 17.15 20.8544C17.3448 20.84 17.5316 20.7713 17.6893 20.656C17.847 20.5408 17.9692 20.3836 18.042 20.2023C18.1148 20.0211 18.1352 19.823 18.1011 19.6307L17.3181 15.0792C17.289 14.9114 17.3013 14.739 17.3541 14.577C17.4069 14.4151 17.4984 14.2685 17.6209 14.1501L20.9301 10.9243C21.0709 10.7888 21.1707 10.6166 21.2184 10.4271C21.2661 10.2377 21.2597 10.0387 21.1999 9.8527C21.14 9.66672 21.0292 9.50127 20.8801 9.37514C20.7309 9.24902 20.5493 9.16728 20.356 9.13923L15.7836 8.48155C15.6163 8.45643 15.4577 8.39105 15.3213 8.29103C15.1849 8.19102 15.0749 8.05936 15.0006 7.90739L12.9128 3.73168C12.8273 3.55518 12.6938 3.40633 12.5276 3.30218C12.3615 3.19803 12.1693 3.14279 11.9732 3.14279C11.7771 3.14279 11.585 3.19803 11.4188 3.30218C11.2526 3.40633 11.1192 3.55518 11.0337 3.73168L8.94584 7.90739C8.87161 8.05936 8.76156 8.19102 8.62518 8.29103C8.48879 8.39105 8.33015 8.45643 8.16289 8.48155L3.65312 9.13923C3.45894 9.16566 3.27611 9.24622 3.12556 9.37169C2.97502 9.49716 2.86283 9.66248 2.80183 9.84872C2.74084 10.035 2.73351 10.2346 2.78067 10.4248C2.82783 10.6151 2.92759 10.7882 3.06853 10.9243L6.37778 14.1501C6.5002 14.2685 6.5918 14.4151 6.64457 14.577C6.69734 14.739 6.70968 14.9114 6.68052 15.0792L5.89757 19.6307C5.86341 19.823 5.88388 20.0211 5.95667 20.2023C6.02946 20.3836 6.15164 20.5408 6.30932 20.656C6.46701 20.7713 6.65387 20.84 6.84867 20.8544C7.04347 20.8688 7.23838 20.8282 7.41126 20.7373L11.5035 18.5868C11.6558 18.5045 11.8262 18.4615 11.9993 18.4615C12.1724 18.4615 12.3428 18.5045 12.4952 18.5868Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+<div class="wrap">
+<header class="bar">
+  <a class="mark" href="#top" aria-label="Astro"><i></i>Astro</a>
+  <div class="seg" role="group" aria-label="Theme">
+    <button data-mode="dusk" aria-pressed="true">Dusk</button><button data-mode="daylight" aria-pressed="false">Daylight</button><button data-mode="ink" aria-pressed="false">Ink</button><button data-mode="oled" aria-pressed="false">OLED</button>
+  </div>
+</header>
+
+<main id="top">
+<section class="intro">
+  <h1>Soft, pressable UI for handheld homebrew</h1>
+  <p class="lede">Buttons, lists, covers and a music player that work with the D&#8209;pad and with touch. For PS&nbsp;Vita and PSP.</p>
+  <div class="cmd"><code><span>$</span> npx <b>astro-vita</b> init</code><button class="copy" data-copy="npx astro-vita init">Copy</button></div>
+  <p class="pre">Pre-release: the command may change before the first release.</p>
+</section>
+
+<section class="tray" id="tray" aria-label="Astro parts you can try">
+  <div class="ring" aria-hidden="true"></div>
+  <div class="toast" role="status" aria-live="polite"><svg class="i"><use href="#i-check"/></svg><span>Copied</span></div>
+
+  <div class="slot">
+    <button class="part mini" data-r="22" id="mini" aria-label="Mini player: Harbour Lights. Press to play or pause">
+      <span class="art"></span>
+      <span class="t"><b>Harbour Lights</b><small>Marisol Vey</small></span>
+      <span class="pp"><svg class="i"><use href="#i-play"/></svg></span>
+    </button>
+    <div class="tp">
+      <button class="part ib" data-r="27" id="shuf" aria-label="Shuffle" aria-pressed="false"><svg class="i"><use href="#i-shuffle"/></svg></button>
+      <button class="part ib" data-r="27" aria-label="Previous"><svg class="i"><use href="#i-prev"/></svg></button>
+      <button class="part ib big" data-r="37" id="play" aria-label="Play"><svg class="i"><use href="#i-play"/></svg></button>
+      <button class="part ib" data-r="27" aria-label="Next"><svg class="i"><use href="#i-next"/></svg></button>
+      <button class="part ib" data-r="27" id="fav" aria-label="Favourite" aria-pressed="false"><svg class="i"><use href="#i-heart"/></svg></button>
+    </div>
+    <span class="name">Player</span>
+  </div>
+
+  <div class="slot">
+    <div class="btns">
+      <button class="part btn pri" data-r="20"><svg class="i"><use href="#i-play"/></svg>Play</button>
+      <button class="part btn sec" data-r="20"><svg class="i"><use href="#i-shuffle"/></svg>Shuffle</button>
+      <button class="part btn qui" data-r="20">Not now</button>
+    </div>
+    <div class="chips" role="group" aria-label="Browse by">
+      <button class="part chip" data-r="24" aria-pressed="true">Albums</button>
+      <button class="part chip" data-r="24" aria-pressed="false">Artists</button>
+      <button class="part chip" data-r="24" aria-pressed="false">Songs</button>
+    </div>
+    <span class="name">Buttons and chips</span>
+  </div>
+
+  <div class="slot">
+    <div class="rows">
+      <button class="part row" data-r="18" role="switch" aria-checked="true"><span class="l">Reduce motion</span><span class="tog"></span></button>
+      <button class="part row" data-r="18" role="switch" aria-checked="false"><span class="l">24-hour clock</span><span class="tog"></span></button>
+    </div>
+    <span class="name">Switches</span>
+  </div>
+
+  <div class="slot">
+    <div class="rows" role="listbox" aria-label="Theme">
+      <button class="part row pick" data-r="18" role="option" aria-selected="true"><svg class="i"><use href="#i-moon"/></svg><span class="l">Dusk</span><svg class="i chk"><use href="#i-check"/></svg></button>
+      <button class="part row pick" data-r="18" role="option" aria-selected="false"><svg class="i"><use href="#i-sun"/></svg><span class="l">Daylight</span></button>
+      <button class="part row pick" data-r="18" role="option" aria-selected="false"><svg class="i"><use href="#i-display"/></svg><span class="l">Ink</span></button>
+      <button class="part row pick" data-r="18" role="option" aria-selected="false"><svg class="i"><use href="#i-star"/></svg><span class="l">OLED</span></button>
+    </div>
+    <span class="name">Lists</span>
+  </div>
+
+  <div class="slot">
+    <div class="covers">
+      <button class="part cover" data-r="18" data-pad="0"><span class="c" style="background:linear-gradient(150deg,#8b6aa8,#4b3560)">NB</span><b>Night Bus</b><small>Ada Lune</small></button>
+      <button class="part cover" data-r="18"><span class="c" style="background:linear-gradient(150deg,#55a19d,#2f5655)">WS</span><b>Warm Static</b><small>Junebug</small></button>
+      <button class="part cover" data-r="18"><span class="c" style="background:linear-gradient(150deg,#a9843b,#5a4520)">PL</span><b>Paper Lanterns</b><small>Koji Ama</small></button>
+    </div>
+    <span class="name">Covers</span>
+  </div>
+
+  <div class="slot">
+    <div class="part sl" data-r="18" id="vol" role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62">
+      <svg class="i"><use href="#i-volume"/></svg><span class="tr"><span class="fl"></span><span class="kn"></span></span>
+    </div>
+    <div class="hints" aria-label="Button hints">
+      <span><i class="gl"><svg viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="#7DB3FF" stroke-width="2.2" stroke-linecap="round"/></svg></i>Play</span>
+      <span><i class="gl"><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="4.6" fill="none" stroke="#FF8A9B" stroke-width="2"/></svg></i>Back</span>
+      <span><i class="gl"><svg viewBox="0 0 14 14"><path d="M7 2.6l4.8 8.2H2.2z" fill="none" stroke="#6FD6B5" stroke-width="2" stroke-linejoin="round"/></svg></i>Options</span>
+    </div>
+    <span class="name">Slider and hints</span>
+  </div>
+</section>
+<p class="note">Try the arrow keys, Tab or your mouse. Album names are sample content.</p>
+
+<section class="start" id="start">
+  <div>
+    <h2>Get started</h2>
+    <p class="sub">Run these in your homebrew project. Spacing, sizes, type and motion come with it; colours are yours to change.</p>
+    <p class="pre-note">Astro is pre-release: the package name and commands may change before the first release.</p>
+  </div>
+  <ol class="steps">
+    <li><h3>Set up your project</h3><div class="cmd inset"><code><span>$</span> npx <b>astro-vita</b> init</code><button class="copy" data-copy="npx astro-vita init">Copy</button></div></li>
+    <li><h3>Add a part</h3><div class="cmd inset"><code><span>$</span> npx <b>astro-vita</b> add toggle</code><button class="copy" data-copy="npx astro-vita add toggle">Copy</button></div></li>
+    <li><h3>Draw a screen</h3>
+<pre><b>while</b> (as_frame_begin()) {
+  as_backdrop();
+  AsRowSpec row = { as_icon_music,
+                    <i>"Harbour Lights"</i> };
+  as_row(as_id(<i>"song"</i>), area,
+         &amp;row, <b>true</b>);
+  as_frame_end();
+}</pre></li>
+  </ol>
+</section>
+</main>
+
+<footer>
+  <a class="mark" href="#top"><i></i>Astro</a>
+  <span>Figtree (SIL OFL) · Mage Icons (Apache 2.0) · SDL2 (zlib)</span>
+  <span>Not affiliated with Sony Interactive Entertainment.</span>
+</footer>
+</div>
+
+<script>
+(() => {
+  const root = document.documentElement, tray = document.getElementById('tray');
+  const ring = tray.querySelector('.ring'), toast = tray.querySelector('.toast');
+  const parts = [...tray.querySelectorAll('.part')];
+
+  /* theme: the bar's segmented control and the Lists demo pick the same thing */
+  const setMode = m => {
+    root.classList.add('swap');   /* the theme changes at once: no half-dusk, half-daylight frames */
+    root.dataset.mode = m;
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('swap')));
+    document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
+    tray.querySelectorAll('.pick').forEach(r => {
+      const on = r.querySelector('.l').textContent.toLowerCase() === m;
+      r.setAttribute('aria-selected', on);
+      const chk = r.querySelector('.chk');
+      if (on && !chk) r.insertAdjacentHTML('beforeend', '<svg class="i chk"><use href="#i-check"/></svg>');
+      if (!on && chk) chk.remove();
+    });
+    try { localStorage.setItem('astro-mode', m); } catch (e) {}
+    requestAnimationFrame(() => cur && moveRing(cur));
+  };
+  document.querySelectorAll('.seg button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+  try { const m = localStorage.getItem('astro-mode'); if (m) setMode(m); } catch (e) {}
+
+  /* the focus edge: one quiet 1 px outline that glides to whatever part has focus, sitting on
+   * the part's own shape (the lift and brighter fill do the real work) */
+  let cur = null;
+  const moveRing = el => {
+    const t = tray.getBoundingClientRect(), r = el.getBoundingClientRect();
+    const cover = el.classList.contains('cover');
+    const h = cover ? el.querySelector('.c').offsetHeight : r.height;
+    const g = cover ? r.width * 0.015 : 0, rad = (+el.dataset.r || 16) + g;   /* covers scale 1.03 */
+    const lift = cover ? 4 + h * 0.015 : 2;
+    ring.style.transform = `translate(${r.left - t.left - g}px,${r.top - t.top - g - lift}px)`;
+    ring.style.width = r.width + g * 2 + 'px';
+    ring.style.height = h + g * 2 + 'px';
+    ring.style.borderRadius = rad + 'px';
+    ring.style.opacity = 1;
+  };
+  const light = el => {
+    if (cur === el) return;
+    if (cur) cur.classList.remove('lit');
+    cur = el; el.classList.add('lit'); moveRing(el);
+  };
+  parts.forEach(p => {
+    p.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') light(p); });
+    p.addEventListener('focus', () => light(p));
+  });
+  /* at rest the edge sits on the big play button, and goes back there when the pointer leaves */
+  const home = document.getElementById('play');
+  tray.addEventListener('pointerleave', () => { if (!tray.contains(document.activeElement)) light(home); });
+  requestAnimationFrame(() => { ring.style.transition = 'none'; light(home); requestAnimationFrame(() => ring.style.transition = ''); });
+  addEventListener('resize', () => cur && moveRing(cur));
+
+  /* arrow keys move focus to the nearest part in that direction, like a D-pad */
+  document.addEventListener('keydown', e => {
+    const dir = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
+    const ae = document.activeElement;
+    if (!dir || !cur || !(tray.contains(ae) || ae === document.body)) return;   /* picks up from a hovered part too */
+    if (cur.id === 'vol' && dir[1] === 0) return;   /* left / right adjust the slider */
+    const a = cur.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+    let best = null, bd = 1e9;
+    parts.forEach(p => {
+      if (p === cur) return;
+      const b = p.getBoundingClientRect(), dx = b.left + b.width / 2 - ax, dy = b.top + b.height / 2 - ay;
+      const along = dx * dir[0] + dy * dir[1];
+      if (along <= 4) return;
+      const d = along + Math.abs(dx * dir[1] + dy * dir[0]) * 2.2;
+      if (d < bd) { bd = d; best = p; }
+    });
+    if (best) { e.preventDefault(); best.focus({ preventScroll: false }); light(best); }
+  });
+
+  /* parts that do something */
+  const playing = { on: false };
+  const setPlay = () => {
+    const ic = playing.on ? '#i-pause' : '#i-play';
+    document.querySelectorAll('#mini .pp use, #play use').forEach(u => u.setAttribute('href', ic));
+    document.getElementById('play').setAttribute('aria-label', playing.on ? 'Pause' : 'Play');
+  };
+  document.getElementById('mini').onclick = document.getElementById('play').onclick = () => { playing.on = !playing.on; setPlay(); };
+  let p = 38;
+  setInterval(() => { if (!playing.on) return; p = p >= 100 ? 0 : p + 0.5; document.getElementById('mini').style.setProperty('--p', p + '%'); }, 250);
+  ['shuf', 'fav'].forEach(id => {
+    const b = document.getElementById(id);
+    b.onclick = () => {
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', on); b.classList.toggle('on', on);
+      if (id === 'fav') b.querySelector('use').setAttribute('href', on ? '#i-heart-fill' : '#i-heart');
+    };
+  });
+  tray.querySelectorAll('.chip').forEach(c => c.onclick = () => tray.querySelectorAll('.chip').forEach(o => o.setAttribute('aria-pressed', o === c)));
+  tray.querySelectorAll('[role=switch]').forEach(s => s.onclick = () => s.setAttribute('aria-checked', s.getAttribute('aria-checked') !== 'true'));
+  tray.querySelectorAll('.pick').forEach(r => r.onclick = () => setMode(r.querySelector('.l').textContent.toLowerCase()));
+
+  const vol = document.getElementById('vol'), track = vol.querySelector('.tr');
+  const setVol = v => { v = Math.max(0, Math.min(100, Math.round(v))); vol.style.setProperty('--v', v + '%'); vol.setAttribute('aria-valuenow', v); };
+  const drag = e => { const r = track.getBoundingClientRect(); setVol((e.clientX - r.left) / r.width * 100); };
+  vol.addEventListener('pointerdown', e => { vol.setPointerCapture(e.pointerId); drag(e); vol.onpointermove = drag; });
+  vol.addEventListener('pointerup', () => vol.onpointermove = null);
+  vol.addEventListener('keydown', e => {
+    const v = +vol.getAttribute('aria-valuenow');
+    if (e.key === 'ArrowLeft') { setVol(v - 5); e.preventDefault(); }
+    if (e.key === 'ArrowRight') { setVol(v + 5); e.preventDefault(); }
+  });
+
+  /* copy buttons */
+  let tt;
+  document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; }
+    catch (e) { b.textContent = 'Select it'; }
+    setTimeout(() => b.textContent = 'Copy', 1600);
+  });
+  tray.querySelector('.btn.pri').onclick = () => { playing.on = true; setPlay(); toast.querySelector('span').textContent = 'Now playing: Harbour Lights'; toast.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('show'), 1800); };
+})();
+</script>
+</body>
+</html>
